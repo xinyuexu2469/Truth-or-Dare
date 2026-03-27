@@ -1,16 +1,159 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>真心话大冒险</title>
-    <meta http-equiv="refresh" content="0; url=./%E7%9C%9F%E5%BF%83%E8%AF%9D%E5%A4%A7%E5%86%92%E9%99%A9_v2.html" />
-    <link rel="canonical" href="./%E7%9C%9F%E5%BF%83%E8%AF%9D%E5%A4%A7%E5%86%92%E9%99%A9_v2.html" />
-  </head>
-  <body>
-    <script>
-      // Fallback for browsers that ignore meta refresh
-      window.location.replace('./真心话大冒险_v2.html');
-    </script>
-  </body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>真心话大冒险</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:#1a1a2e; color:#fff; min-height:100vh; overflow-x:hidden; }
+.page { display:none; min-height:100vh; flex-direction:column; align-items:center; justify-content:center; padding:24px; position:relative; }
+.page.active { display:flex; }
+.blob { position:fixed; width:300px; height:300px; border-radius:50%; filter:blur(80px); opacity:.3; pointer-events:none; }
+.blob-truth { background:#ff6b6b; top:-100px; left:-100px; }
+.blob-dare { background:#ffa726; bottom:-100px; right:-100px; }
+h1 { font-size:clamp(2rem,6vw,3rem); font-weight:800; text-align:center; }
+.subtitle { color:rgba(255,255,255,.6); margin-top:12px; font-size:1.1rem; text-align:center; }
+.btn-row { display:flex; gap:16px; width:100%; max-width:420px; margin-top:32px; }
+@media(max-width:500px) { .btn-row { flex-direction:column; } }
+.btn-choice { flex:1; padding:48px 16px; border-radius:24px; border:none; font-size:1.4rem; font-weight:700; cursor:pointer; color:#fff; transition:transform .15s; }
+.btn-choice:active { transform:scale(.95); }
+.btn-truth { background:linear-gradient(135deg,#ff6b6b,#ee5a24); }
+.btn-dare { background:linear-gradient(135deg,#ffa726,#f57c00); }
+.btn-choice .icon { font-size:3rem; display:block; margin-bottom:8px; }
+.btn-choice .count { font-size:.8rem; font-weight:400; opacity:.7; margin-top:4px; display:block; }
+.btn-bank { margin-top:16px; width:100%; max-width:420px; padding:12px; border-radius:14px; background:rgba(255,255,255,.1); border:none; color:rgba(255,255,255,.7); font-size:.9rem; cursor:pointer; transition:transform .15s; }
+.btn-bank:active { transform:scale(.97); }
+
+.card { width:100%; max-width:360px; aspect-ratio:3/4; border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; position:relative; overflow:hidden; }
+.card.truth { background:linear-gradient(135deg,#ff6b6b,#ee5a24); }
+.card.dare { background:linear-gradient(135deg,#ffa726,#f57c00); }
+.card .q-icon { font-size:2rem; margin-bottom:16px; }
+.card .q-text { font-size:clamp(1rem,4vw,1.25rem); font-weight:500; text-align:center; line-height:1.6; animation:fadeIn .3s; }
+.card .counter { position:absolute; bottom:20px; font-size:.75rem; opacity:.5; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+.game-btns { display:flex; gap:12px; width:100%; max-width:360px; margin-top:24px; }
+.game-btns button { flex:1; padding:12px; border-radius:14px; border:none; font-size:.95rem; font-weight:500; cursor:pointer; transition:transform .15s; }
+.game-btns button:active { transform:scale(.95); }
+.game-btns button:disabled { opacity:.35; cursor:not-allowed; }
+.btn-back { background:rgba(255,255,255,.1); color:rgba(255,255,255,.7); }
+.btn-prev { background:rgba(255,255,255,.15); color:rgba(255,255,255,.8); }
+.btn-next.truth { background:linear-gradient(135deg,#ff6b6b,#ee5a24); color:#fff; }
+.btn-next.dare { background:linear-gradient(135deg,#ffa726,#f57c00); color:#fff; }
+
+.bank-header { position:sticky; top:0; z-index:10; background:rgba(26,26,46,.9); backdrop-filter:blur(12px); width:100%; padding:12px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid rgba(255,255,255,.1); }
+.bank-header button { background:rgba(255,255,255,.1); border:none; color:#fff; padding:8px 12px; border-radius:12px; cursor:pointer; font-size:1rem; }
+.bank-header h2 { font-size:1.1rem; font-weight:700; }
+.tabs { display:flex; gap:8px; padding:16px 16px 8px; width:100%; max-width:600px; margin:0 auto; }
+.tabs button { flex:1; padding:10px; border-radius:14px; border:none; font-size:.85rem; font-weight:500; cursor:pointer; transition:all .2s; }
+.tabs button.active-truth { background:linear-gradient(135deg,#ff6b6b,#ee5a24); color:#fff; }
+.tabs button.active-dare { background:linear-gradient(135deg,#ffa726,#f57c00); color:#fff; }
+.tabs button.inactive { background:rgba(255,255,255,.1); color:rgba(255,255,255,.5); }
+.q-list { padding:8px 16px 32px; width:100%; max-width:600px; margin:0 auto; }
+.q-item { padding:14px 16px; border-radius:16px; margin-bottom:8px; font-size:.9rem; line-height:1.5; color:#111; }
+.q-item.truth { background:linear-gradient(135deg,rgba(255,107,107,.7),rgba(238,90,36,.5)); }
+.q-item.dare { background:linear-gradient(135deg,rgba(255,167,38,.7),rgba(245,124,0,.5)); }
+.q-item .num { font-size:.75rem; opacity:.5; margin-right:6px; }
+</style>
+</head>
+<body>
+<div class="blob blob-truth"></div>
+<div class="blob blob-dare"></div>
+
+<div id="home" class="page active">
+  <h1>真心话大冒险</h1>
+  <p class="subtitle">选择你的命运 ✨</p>
+  <div class="btn-row">
+    <button class="btn-choice btn-truth" onclick="startGame('truth')">
+      <span class="icon">💭</span>真心话<span class="count">65 道题</span>
+    </button>
+    <button class="btn-choice btn-dare" onclick="startGame('dare')">
+      <span class="icon">🎲</span>大冒险<span class="count">12 道题</span>
+    </button>
+  </div>
+  <button class="btn-bank" onclick="showBank()">📖 浏览题库</button>
+</div>
+
+<div id="game" class="page">
+  <div class="card" id="gameCard">
+    <span class="q-icon" id="gameIcon"></span>
+    <p class="q-text" id="gameText"></p>
+    <span class="counter" id="gameCounter"></span>
+  </div>
+  <div class="game-btns">
+    <button class="btn-back" onclick="goHome()">返回</button>
+    <button class="btn-prev" id="btnPrev" onclick="prevQuestion()" disabled>上一题</button>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">下一题</button>
+  </div>
+</div>
+
+<div id="bank" class="page" style="justify-content:flex-start;">
+  <div class="bank-header">
+    <button onclick="goHome()">←</button>
+    <h2>题库浏览</h2>
+  </div>
+  <div class="tabs">
+    <button id="tabTruth" onclick="switchTab('truth')">💭 真心话 (65)</button>
+    <button id="tabDare" onclick="switchTab('dare')">🎲 大冒险 (12)</button>
+  </div>
+  <div class="q-list" id="qList"></div>
+</div>
+
+<script>
+const truths=["上一次说\"我爱你\"是什么时候？", "恋爱中，你做过最浪漫的一件事是什么，对方反应如何？", "约会的时候碰到前任的男/女朋友，会有什么表现？", "在学校里，有没有收到情书或给喜欢的人写过情书，最后反应如何？", "你和对象是怎么相识的，还记得你们第一次见面时的场景吗？", "你喜欢的人身上，哪个特质让你觉得最特别？", "描述一下你曾经暗恋过的同学的样子。", "如果你爱的人突然改变了性别，你能接受吗？", "你会选你爱的人还是爱你的人？", "朋友对你来说意味着什么？", "和最好的朋友是怎么认识的？认识几年了？", "你手机相册里最新的一张照片是什么？敢不敢展示？", "你人生中发生过最幸运的一件事是什么？", "有没有一件小事是能迅速提升你的幸福感的？", "你最近一次发自内心地感到幸福是什么时候？", "形容你现在的生活状态？", "从小到大哭得最伤心的是哪一次，为什么？", "你最近一次哭是因为什么？", "哪一刻让你觉得自己\"突然长大了\"？", "说一件童年最有趣的事情。", "青春期做过最快乐的事是什么？", "收到过最难忘的礼物是什么？", "上学时有没有被老师单独批评过？原因是什么？", "说出一件你做过最\"社死\"但没人知道的事。", "你做过的最浪漫的事是什么？", "你干过最叛逆的事情是什么？", "说一件你做过的最大胆的事。", "最想重来的一段经历是什么？", "如果给你一次穿越回过去的机会，你会改变什么？", "如果你能删除一段记忆，你会选择哪段？", "对十年前的你自己说一句话。", "如果给18岁的自己发一条短信，你会说什么？", "你的 MBTI 是什么？", "说一个你自己最想改掉的缺点。", "你认为什么是你身上最珍贵的品质？", "你最喜欢自己身体哪个部位？", "说一件你私下的小怪癖。", "你最害怕的事情或东西是什么？（说出3件）", "最喜欢的名人是谁？为什么喜欢Ta？", "你希望什么小众爱好能流行起来？", "你偷偷练习过什么\"拿不出手\"的才艺？", "最难忘的独自旅行经历是什么？", "有没有一个你最想去但还没有去过的地方？是哪里？", "有没有一部电影/电视剧，你看了无数遍依然很喜欢？", "有没有一项技能，你一直想学但总是拖延？是什么？", "你有没有什么特殊的天赋或技能，但一直没有机会展示？", "你独处的时候最喜欢做什么？", "如果明天是世界末日，你想做什么？", "如果时间和金钱都不是问题，你最想做什么？", "你希望自己的老年生活是怎么样的？", "如果可以穿越回古代，你会选择什么角色？", "你下辈子想做男人还是女人？为什么？", "如果你能变成异性一天，你最想做什么？", "如果可以和一位名人互换一天身份，你想和谁换？", "如果可以和一位名人成为闺蜜/兄弟，你会选谁？", "如果还有来生，你想当什么动物？", "如果你可以永久生活在任何一个电影/游戏世界里，你会选哪个？", "如果能预知未来，你最不希望看见的是什么？", "如果你能知道一件关于未来的事，你最想知道什么？", "如果去荒岛，你带三样东西，分别是什么？", "爱情、事业、健康，你怎么排序？", "读心术/隐身/时间停止，选哪个？", "永远单身但事业成功 / 婚姻幸福但事业平庸，选哪个？", "颜值翻倍但变笨 / 智商翻倍但变丑，选哪个？", "身材和长相你只能选一个，你会怎么选？"];
+const dares=["夸一个离自己最近的人，一分钟时间，词语不能重复！", "做出5种不同的比心姿势！", "做自己最性感、最妩媚的表情或动作！", "摆一个你认为最帅的姿势！", "模仿超模走秀动作，绕全场一圈！", "模仿企鹅跑一圈！", "倒着念\"吃葡萄不吐葡萄皮，不吃葡萄倒吐葡萄皮\"！", "站起来笑，蹲下去哭，重复5次！", "口中含着水说\"臣妾做不到啊\"！", "表演一个\"中彩票后狂喜\"到\"发现彩票丢了\"的完整过程！", "选一位同性，公主抱（或背）10秒钟！", "吃一片柠檬！"];
+let mode=null, history=[], histIdx=-1;
+
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function startGame(type){
+  mode=type;
+  const pool=type==='truth'?truths:dares;
+  history=shuffle(pool);
+  histIdx=0;
+  document.getElementById('gameCard').className='card '+type;
+  document.getElementById('btnNext').className='btn-next '+type;
+  document.getElementById('gameIcon').textContent=type==='truth'?'💭':'🎲';
+  displayCurrent();
+  show('game');
+}
+
+function displayCurrent(){
+  const el=document.getElementById('gameText');
+  el.style.animation='none';el.offsetHeight;el.style.animation='fadeIn .3s';
+  el.textContent=history[histIdx];
+  document.getElementById('gameCounter').textContent=(histIdx+1)+' / '+history.length;
+  document.getElementById('btnPrev').disabled=(histIdx<=0);
+  document.getElementById('btnNext').textContent=(histIdx>=history.length-1)?'重新洗牌':'下一题';
+}
+
+function nextQuestion(){
+  if(histIdx>=history.length-1){
+    history=shuffle(mode==='truth'?truths:dares);
+    histIdx=0;
+  } else {
+    histIdx++;
+  }
+  displayCurrent();
+}
+
+function prevQuestion(){
+  if(histIdx>0){histIdx--;displayCurrent();}
+}
+
+function goHome(){mode=null;show('home');}
+
+function showBank(){switchTab('truth');show('bank');}
+
+function switchTab(type){
+  const pool=type==='truth'?truths:dares;
+  document.getElementById('tabTruth').className=type==='truth'?'active-truth':'inactive';
+  document.getElementById('tabDare').className=type==='dare'?'active-dare':'inactive';
+  document.getElementById('qList').innerHTML=pool.map((q,i)=>`<div class="q-item ${type}"><span class="num">#${i+1}</span>${q}</div>`).join('');
+}
+</script>
+</body>
 </html>
